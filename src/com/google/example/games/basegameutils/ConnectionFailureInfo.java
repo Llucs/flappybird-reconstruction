@@ -1,49 +1,34 @@
 package com.google.example.games.basegameutils;
 
+// Represents the reason for a sign-in failure
 public class ConnectionFailureInfo {
-    private final int serviceErrorCode;
-    private final int activityResultCode;
-
-    public ConnectionFailureInfo(final int serviceErrorCode) {
-        this(serviceErrorCode, -1);
-    }
-
-    public ConnectionFailureInfo(final int serviceErrorCode, final int activityResultCode) {
-        this.serviceErrorCode = serviceErrorCode;
-        this.activityResultCode = activityResultCode;
-    }
+    public static final int NO_ACTIVITY_RESULT_CODE = -100;
+    int mServiceErrorCode = 0;
+    int mActivityResultCode = NO_ACTIVITY_RESULT_CODE;
 
     public int getServiceErrorCode() {
-        return this.serviceErrorCode;
+        return mServiceErrorCode;
     }
 
     public int getActivityResultCode() {
-        return this.activityResultCode;
+        return mActivityResultCode;
+    }
+
+    public ConnectionFailureInfo(int serviceErrorCode, int activityResultCode) {
+        mServiceErrorCode = serviceErrorCode;
+        mActivityResultCode = activityResultCode;
+    }
+
+    public ConnectionFailureInfo(int serviceErrorCode) {
+        this(serviceErrorCode, NO_ACTIVITY_RESULT_CODE);
     }
 
     @Override
     public String toString() {
-        return "ConnectionFailureInfo{" + status(this.serviceErrorCode) + ", result=" + result(this.activityResultCode) + '}';
-    }
-
-    private static String status(final int value) {
-        switch (value) {
-            case 0: return "SUCCESS";
-            case 1: return "SERVICE_MISSING";
-            case 2: return "SERVICE_VERSION_UPDATE_REQUIRED";
-            case 3: return "SERVICE_DISABLED";
-            case 9: return "SERVICE_INVALID";
-            case 18: return "SERVICE_UPDATING";
-            case 19: return "SERVICE_MISSING_PERMISSION";
-            default: return "UNKNOWN_STATUS_" + value;
-        }
-    }
-
-    private static String result(final int value) {
-        switch (value) {
-            case 0: return "RESULT_CANCELED";
-            case -1: return "RESULT_OK";
-            default: return "RESULT_" + value;
-        }
+        return "SignInFailureReason(serviceErrorCode:" +
+                GameHelper.errorCodeToString(mServiceErrorCode) +
+                ((mActivityResultCode == NO_ACTIVITY_RESULT_CODE) ? ")" :
+                        (",activityResultCode:" +
+                                GameHelper.activityResponseCodeToString(mActivityResultCode) + ")"));
     }
 }

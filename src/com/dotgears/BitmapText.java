@@ -14,7 +14,7 @@ public class BitmapText {
     protected int[] widths = new int[256];
     public char[] text = new char[256];
     public char[] reversedText = new char[256];
-    public int textLength;
+    public int textLength = 0;
 
     public BitmapText(final String prefix, final int spacing) {
         final AtlasRegion[] regions = GameController.current.findRegions(prefix);
@@ -32,14 +32,14 @@ public class BitmapText {
     public void format(final int value, int digitsToWrite) {
         this.textLength = 0;
         int remaining = value;
-        while (digitsToWrite > 0) {
-            if (remaining > 0) {
-                final int digit = remaining % 10;
-                remaining /= 10;
-                this.reversedText[this.textLength] = digits.charAt(digit);
-                this.textLength++;
+        for (; digitsToWrite > 0; digitsToWrite--) {
+            if (remaining <= 0) {
+                continue;
             }
-            digitsToWrite--;
+            final int digit = remaining % 10;
+            remaining /= 10;
+            this.reversedText[this.textLength] = digits.charAt(digit);
+            this.textLength++;
         }
         for (int index = 0; index < this.textLength; index++) {
             this.text[index] = this.reversedText[(this.textLength - index) - 1];
@@ -58,28 +58,30 @@ public class BitmapText {
     }
 
     public void draw(final GameController game) {
+        final int length = this.textLength;
         int totalWidth = 0;
-        for (int index = 0; index < this.textLength; index++) {
-            totalWidth += this.widths[this.text[index]] - this.spacing;
+        for (int index = 0; index < length; index++) {
+            totalWidth = totalWidth + this.widths[this.text[index]] - this.spacing;
         }
         final int paddedWidth = totalWidth + 2;
+        final int height = this.maximumHeight;
         if ((this.alignment & 2) != 0) {
             this.x -= paddedWidth / 2;
         } else if ((this.alignment & 1) != 0) {
             this.x -= paddedWidth;
         }
         if ((this.alignment & 4) != 0) {
-            this.y -= this.maximumHeight / 2;
+            this.y -= height / 2;
         } else if ((this.alignment & 8) != 0) {
-            this.y -= this.maximumHeight;
+            this.y -= height;
         }
         int cursorX = this.x;
-        for (int index = 0; index < this.textLength; index++) {
-            final AtlasRegion region = this.glyphs[this.text[index]];
-            if (region != null) {
-                game.drawRegion(region, cursorX, this.y, this.scale);
+        int cursorY = this.y;
+        for (int index = 0; index < length; index++) {
+            if (this.glyphs[this.text[index]] != null) {
+                game.drawRegion(this.glyphs[this.text[index]], cursorX, cursorY, this.scale);
             }
-            cursorX += this.widths[this.text[index]] - this.spacing;
+            cursorX = cursorX + this.widths[this.text[index]] - this.spacing;
         }
     }
 }

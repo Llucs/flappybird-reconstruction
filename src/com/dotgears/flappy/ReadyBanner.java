@@ -6,10 +6,16 @@ import com.dotgears.GameEntity;
 import com.dotgears.Tween;
 
 public class ReadyBanner extends GameEntity {
-    public final Tween alphaTween = new Tween();
-    public final AtlasRegion readyText = GameController.current.findRegion("text_ready");
-    public final AtlasRegion tutorial = GameController.current.findRegion("tutorial");
+    public Tween alphaTween;
+    public AtlasRegion readyText;
+    public AtlasRegion tutorial;
     int state;
+
+    public ReadyBanner() {
+        this.readyText = GameController.current.findRegion("text_ready");
+        this.tutorial = GameController.current.findRegion("tutorial");
+        this.alphaTween = new Tween();
+    }
 
     public void start() {
         this.active = true;

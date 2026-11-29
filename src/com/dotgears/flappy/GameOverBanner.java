@@ -6,12 +6,17 @@ import com.dotgears.GameEntity;
 import com.dotgears.Tween;
 
 public class GameOverBanner extends GameEntity {
-    public final Tween alphaTween = new Tween();
-    public final AtlasRegion image = GameController.current.findRegion("text_game_over");
+    public Tween alphaTween;
+    public AtlasRegion image;
     public int yOffset;
     public float velocity;
     public float acceleration;
     public int state;
+
+    public GameOverBanner() {
+        this.image = GameController.current.findRegion("text_game_over");
+        this.alphaTween = new Tween();
+    }
 
     public void start() {
         this.active = true;
@@ -21,7 +26,7 @@ public class GameOverBanner extends GameEntity {
         this.velocity = -2.0f;
         this.acceleration = 0.25f;
         this.state = 0;
-        GameController.current.queueAction(10, 0);
+        FlappyScene.current.queueAction(10, 0);
     }
 
     @Override
@@ -38,7 +43,7 @@ public class GameOverBanner extends GameEntity {
                 if (this.alphaTween.finished) {
                     this.state = 1;
                     GameController.current.scorePanel.startDisplay(GameController.current.score, GameController.current.bestScore, 10, 20, 30, 40);
-                    GameController.current.queueAction(10, 0);
+                    FlappyScene.current.queueAction(10, 0);
                 }
                 break;
             case 1:

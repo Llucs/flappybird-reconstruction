@@ -248,7 +248,6 @@ public class Line extends Shape {
 		this.mLineVertexBufferObject.onUpdateColor(this);
 	}
 
-	@Override
 	protected void onUpdateVertices() {
 		this.mLineVertexBufferObject.onUpdateVertices(this);
 	}

@@ -127,7 +127,6 @@ public class Mesh extends Shape {
 		this.mMeshVertexBufferObject.onUpdateColor(this);
 	}
 
-	@Override
 	protected void onUpdateVertices() {
 		this.mMeshVertexBufferObject.onUpdateVertices(this);
 	}

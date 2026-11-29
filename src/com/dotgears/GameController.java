@@ -9,7 +9,7 @@ import java.io.InputStreamReader;
 public class GameController extends GameEntity {
     public static GameController current;
 
-    public AtlasRegion[] atlasRegions = new AtlasRegion[512];
+    public AtlasRegion[] atlasRegions;
     public int[] eventDurations = new int[50];
     public int[] eventCodes = new int[50];
     public GameEntity[] eventEntities = new GameEntity[50];
@@ -44,6 +44,7 @@ public class GameController extends GameEntity {
     public GameController(final int bestScore, final int mode, final InputStream atlas) {
         this.bestScore = bestScore;
         this.mode = mode;
+        this.atlasRegions = new AtlasRegion[512];
         try {
             final BufferedReader reader = new BufferedReader(new InputStreamReader(atlas));
             while (true) {
@@ -55,10 +56,10 @@ public class GameController extends GameEntity {
                     final String[] values = line.split("\\s+");
                     final AtlasRegion region = new AtlasRegion(values[0], Integer.parseInt(values[1]), Integer.parseInt(values[2]),
                             Float.parseFloat(values[3]), Float.parseFloat(values[4]), Float.parseFloat(values[5]), Float.parseFloat(values[6]));
-                    region.widthU += region.u;
-                    region.heightV += region.v;
+                    region.widthU = region.u + region.widthU;
+                    region.heightV = region.v + region.heightV;
                     this.atlasRegions[region.id] = region;
-                    Log.i("FlappyBird", region.name + " " + region.width + " " + region.height + " " + region.u + " " + region.v + " " + region.widthU + " " + region.heightV);
+                    Log.i("FlappyBird", "" + region.name + " " + region.width + " " + region.height + " " + region.u + " " + region.v + " " + region.widthU + " " + region.heightV);
                 }
             }
         } catch (final Exception exception) {
@@ -83,12 +84,9 @@ public class GameController extends GameEntity {
         }
         this.scoreNumber = new ScoreNumber("number_score");
         this.scorePanel = new ScorePanel();
-        this.actionCount = 0;
-        this.gameOver = false;
-        this.shakeX = 0;
-        this.shakeY = 0;
-        this.shakeAmount = 0;
         this.shakeFrames = 0;
+        this.gameOver = false;
+        this.actionCount = 0;
         resetEvents();
         createScene();
         startFade(false, 0, 0.5f);
@@ -115,7 +113,7 @@ public class GameController extends GameEntity {
 
     public void drawRegion(final int regionId, final int x, final int y, final float scaleX, final float scaleY, final float alpha) {
         final AtlasRegion region = this.atlasRegions[regionId];
-        drawRegion(x, y, x + (int) (region.width * scaleX), y + (int) (region.height * scaleY),
+        drawRegion(x, y, (int) (x + region.width * scaleX), (int) (y + region.height * scaleY),
                 region.u, region.v, region.widthU, region.heightV, alpha);
     }
 
@@ -133,7 +131,8 @@ public class GameController extends GameEntity {
     }
 
     public void drawRegion(final AtlasRegion region, final int x, final int y, final float alpha) {
-        drawRegion(region.id, x, y, region.width, region.height, alpha);
+        drawRegion(x, y, x + region.width, y + region.height,
+                region.u, region.v, region.widthU, region.heightV, alpha);
     }
 
     public void drawRegion(final AtlasRegion region, final int x, final int y, final float alpha, final int rotation) {
@@ -148,17 +147,18 @@ public class GameController extends GameEntity {
                 count++;
             }
         }
-        if (count == 0) {
-            return null;
-        }
-        final AtlasRegion[] regions = new AtlasRegion[count];
-        int outputIndex = 0;
-        for (int index = 0; index < 512; index++) {
-            if (this.atlasRegions[index] != null && this.atlasRegions[index].name.startsWith(prefix)) {
-                regions[outputIndex++] = this.atlasRegions[index];
+        if (count > 0) {
+            final AtlasRegion[] regions = new AtlasRegion[count];
+            int outputIndex = 0;
+            for (int index = 0; index < 512; index++) {
+                if (this.atlasRegions[index] != null && this.atlasRegions[index].name.startsWith(prefix)) {
+                    regions[outputIndex] = this.atlasRegions[index];
+                    outputIndex++;
+                }
             }
+            return regions;
         }
-        return regions;
+        return null;
     }
 
     public AtlasRegion findRegion(final String prefix) {
@@ -209,10 +209,9 @@ public class GameController extends GameEntity {
         if (!this.fadeOut.finished || this.fadeOut.value != 0.0f) {
             drawRegion(this.blackRegion.id, -144, -256, 864, 1536, this.fadeOut.value);
         }
-        if (this.fadeIn.finished && this.fadeIn.value == 0.0f) {
-            return;
+        if (!this.fadeIn.finished || this.fadeIn.value != 0.0f) {
+            drawRegion(this.whiteRegion.id, -144, -256, 864, 1536, this.fadeIn.value);
         }
-        drawRegion(this.whiteRegion.id, -144, -256, 864, 1536, this.fadeIn.value);
     }
 
     public void updateLogic(final float secondsElapsed) {
@@ -226,11 +225,11 @@ public class GameController extends GameEntity {
     }
 
     public void setTouchPoints(final float[] x, final float[] y) {
-        this.touchCount = 10;
         for (int index = 0; index < 10; index++) {
             this.touchX[index] = (int) x[index];
             this.touchY[index] = (int) y[index];
         }
+        this.touchCount = 10;
     }
 
     public void spawnBlink(final int x, final int y) {
@@ -255,14 +254,13 @@ public class GameController extends GameEntity {
     }
 
     public void startFade(final boolean fadeIn, final int action, final float seconds) {
-        final Tween tween = this.fadeOut;
-        if (tween.finished) {
+        if (this.fadeOut.finished) {
             if (fadeIn) {
-                tween.start(0.0f, 1.0f, 5, seconds);
+                this.fadeOut.start(0.0f, 1.0f, 5, seconds);
             } else {
-                tween.start(1.0f, 0.0f, 5, seconds);
+                this.fadeOut.start(1.0f, 0.0f, 5, seconds);
             }
-            tween.update(0.0f);
+            this.fadeOut.update(0.0f);
             this.pendingAction = action;
         }
     }
@@ -275,7 +273,7 @@ public class GameController extends GameEntity {
 
     public void resetEvents() {
         this.eventCount = 0;
-        for (int index = 0; index < this.eventDurations.length; index++) {
+        for (int index = 0; index < 50; index++) {
             this.eventDurations[index] = 0;
         }
     }

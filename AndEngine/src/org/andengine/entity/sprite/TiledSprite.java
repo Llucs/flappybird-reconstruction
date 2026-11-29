@@ -122,7 +122,6 @@ public class TiledSprite extends Sprite {
 		this.getVertexBufferObject().onUpdateColor(this);
 	}
 
-	@Override
 	protected void onUpdateVertices() {
 		this.getVertexBufferObject().onUpdateVertices(this);
 	}

@@ -3,7 +3,7 @@ package com.dotgears.flappy;
 import com.dotgears.BitmapText;
 
 public class BitmapFont extends BitmapText {
-    private float lineOffset;
+    float lineOffset;
 
     public BitmapFont() {
         super("font", 4);

@@ -47,6 +47,25 @@ public class LowMemoryUniformColorSpriteVertexBufferObject extends LowMemoryVert
 	}
 
 	@Override
+	public void onUpdateVertices(final Sprite pSprite, final float pX0, final float pY0, final float pX1, final float pY1, final float pX2, final float pY2, final float pX3, final float pY3) {
+		final FloatBuffer bufferData = this.mFloatBuffer;
+
+		bufferData.put(0 * UniformColorSprite.VERTEX_SIZE + UniformColorSprite.VERTEX_INDEX_X, pX0);
+		bufferData.put(0 * UniformColorSprite.VERTEX_SIZE + UniformColorSprite.VERTEX_INDEX_Y, pY0);
+
+		bufferData.put(1 * UniformColorSprite.VERTEX_SIZE + UniformColorSprite.VERTEX_INDEX_X, pX1);
+		bufferData.put(1 * UniformColorSprite.VERTEX_SIZE + UniformColorSprite.VERTEX_INDEX_Y, pY1);
+
+		bufferData.put(2 * UniformColorSprite.VERTEX_SIZE + UniformColorSprite.VERTEX_INDEX_X, pX2);
+		bufferData.put(2 * UniformColorSprite.VERTEX_SIZE + UniformColorSprite.VERTEX_INDEX_Y, pY2);
+
+		bufferData.put(3 * UniformColorSprite.VERTEX_SIZE + UniformColorSprite.VERTEX_INDEX_X, pX3);
+		bufferData.put(3 * UniformColorSprite.VERTEX_SIZE + UniformColorSprite.VERTEX_INDEX_Y, pY3);
+
+		this.setDirtyOnHardware();
+	}
+
+	@Override
 	public void onUpdateVertices(final Sprite pSprite) {
 		final FloatBuffer bufferData = this.mFloatBuffer;
 

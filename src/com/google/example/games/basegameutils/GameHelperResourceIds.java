@@ -30,7 +30,4 @@ public final class GameHelperResourceIds {
     public static final int gamehelper_license_failed = 2131165211;
     public static final int gamehelper_sign_in_failed = 2131165209;
     public static final int gamehelper_unknown_error = 2131165212;
-
-    private GameHelperResourceIds() {
-    }
 }

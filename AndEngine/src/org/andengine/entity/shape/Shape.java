@@ -103,7 +103,6 @@ public abstract class Shape extends Entity implements IShape {
 	// Methods for/from SuperClass/Interfaces
 	// ===========================================================
 
-	protected abstract void onUpdateVertices();
 
 	@Override
 	protected void preDraw(final GLState pGLState, final Camera pCamera) {

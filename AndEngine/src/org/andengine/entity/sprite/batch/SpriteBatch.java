@@ -172,7 +172,6 @@ public class SpriteBatch extends Shape {
 		return false;
 	}
 
-	@Override
 	protected void onUpdateVertices() {
 		/* Nothing. */
 	}

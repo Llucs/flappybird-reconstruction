@@ -1,9 +1,9 @@
 package com.dotgears;
 
 public class ScoreNumber {
-    public final int glyphWidth;
-    public final int glyphHeight;
-    private final AtlasRegion[] glyphs;
+    public int glyphWidth;
+    public int glyphHeight;
+    private AtlasRegion[] glyphs;
 
     public ScoreNumber(final String prefix) {
         this.glyphs = GameController.current.findRegions(prefix);
@@ -12,17 +12,23 @@ public class ScoreNumber {
     }
 
     public void draw(final GameController game, final int value, final int right, final int y, final boolean leadingZeros, final int digits) {
+        int nextNumber;
         int cursor = right - this.glyphWidth;
         boolean drawZero = true;
         int number = value;
-        for (int remaining = digits; remaining > 0; remaining--) {
+        int remaining = digits;
+        while (remaining > 0) {
             if (number > 0 || drawZero) {
                 final int digit = number % 10;
                 game.drawRegion(this.glyphs[digit].id, cursor, y, 1.0f, 1.0f, 1.0f);
+                nextNumber = number / 10;
                 cursor -= this.glyphWidth;
-                number /= 10;
                 drawZero = leadingZeros;
+            } else {
+                nextNumber = number;
             }
+            remaining--;
+            number = nextNumber;
         }
     }
 }

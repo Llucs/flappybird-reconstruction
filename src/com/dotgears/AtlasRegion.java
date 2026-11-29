@@ -20,6 +20,7 @@ public class AtlasRegion {
         this.v = v;
         this.widthU = widthU;
         this.heightV = heightV;
-        this.id = nextId++;
+        this.id = nextId;
+        nextId++;
     }
 }

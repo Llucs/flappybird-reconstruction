@@ -51,10 +51,6 @@ public class GLES20Fix {
 	// Constructors
 	// ===========================================================
 
-	private GLES20Fix() {
-
-	}
-
 	// ===========================================================
 	// Getter & Setter
 	// ===========================================================
@@ -68,7 +64,6 @@ public class GLES20Fix {
 	// ===========================================================
 
 	public static native void glVertexAttribPointer(final int pIndex, final int pSize, final int pType, final boolean pNormalized, final int pStride, final int pOffset);
-	public static native void glDrawElements(final int pMode, final int pCount, final int pType, final int pOffset);
 
 	public static void glVertexAttribPointerFix(final int pIndex, final int pSize, final int pType, final boolean pNormalized, final int pStride, final int pOffset) {
 		if(GLES20Fix.WORKAROUND_MISSING_GLES20_METHODS) {
@@ -80,7 +75,7 @@ public class GLES20Fix {
 
 	public static void glDrawElementsFix(final int pMode, final int pCount, final int pType, final int pOffset) {
 		if(GLES20Fix.WORKAROUND_MISSING_GLES20_METHODS) {
-			GLES20Fix.glDrawElements(pMode, pCount, pType, pOffset);
+			GLES20.glDrawElements(pMode, pCount, pType, pOffset);
 		} else {
 			GLES20.glDrawElements(pMode, pCount, pType, pOffset);
 		}

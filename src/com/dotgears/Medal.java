@@ -6,12 +6,15 @@ public class Medal extends GameEntity {
     public int width;
     public int height;
     public int medalIndex;
-    private int sparkleTimer;
-    private final AtlasRegion[] medals = GameController.current.findRegions("medals");
+    public int sparkleTimer;
+    private AtlasRegion[] medals = GameController.current.findRegions("medals");
 
     @Override
     public void update(final float secondsElapsed) {
-        if (this.active && this.sparkleTimer > 0) {
+        if (!this.active) {
+            return;
+        }
+        if (this.sparkleTimer > 0) {
             this.sparkleTimer--;
             if (this.sparkleTimer <= 0) {
                 this.sparkleTimer = 30;
@@ -21,7 +24,7 @@ public class Medal extends GameEntity {
         }
     }
 
-    public void select(final int medalIndex) {
+    void select(final int medalIndex) {
         this.x = 0;
         this.y = 0;
         this.width = 44;
@@ -34,9 +37,10 @@ public class Medal extends GameEntity {
 
     @Override
     public void draw(final GameController game) {
-        if (this.visible) {
-            final AtlasRegion region = this.medals[this.medalIndex];
-            game.drawRegion(region.id, this.x, this.y, 1.0f, 1.0f, 1.0f);
+        if (!this.visible) {
+            return;
         }
+        final AtlasRegion region = this.medals[this.medalIndex];
+        game.drawRegion(region.id, this.x, this.y, 1.0f, 1.0f, 1.0f);
     }
 }

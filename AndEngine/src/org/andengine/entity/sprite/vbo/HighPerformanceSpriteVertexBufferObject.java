@@ -53,6 +53,25 @@ public class HighPerformanceSpriteVertexBufferObject extends HighPerformanceVert
 	}
 
 	@Override
+	public void onUpdateVertices(final Sprite pSprite, final float pX0, final float pY0, final float pX1, final float pY1, final float pX2, final float pY2, final float pX3, final float pY3) {
+		final float[] bufferData = this.mBufferData;
+
+		bufferData[0 * Sprite.VERTEX_SIZE + Sprite.VERTEX_INDEX_X] = pX0;
+		bufferData[0 * Sprite.VERTEX_SIZE + Sprite.VERTEX_INDEX_Y] = pY0;
+
+		bufferData[1 * Sprite.VERTEX_SIZE + Sprite.VERTEX_INDEX_X] = pX1;
+		bufferData[1 * Sprite.VERTEX_SIZE + Sprite.VERTEX_INDEX_Y] = pY1;
+
+		bufferData[2 * Sprite.VERTEX_SIZE + Sprite.VERTEX_INDEX_X] = pX2;
+		bufferData[2 * Sprite.VERTEX_SIZE + Sprite.VERTEX_INDEX_Y] = pY2;
+
+		bufferData[3 * Sprite.VERTEX_SIZE + Sprite.VERTEX_INDEX_X] = pX3;
+		bufferData[3 * Sprite.VERTEX_SIZE + Sprite.VERTEX_INDEX_Y] = pY3;
+
+		this.setDirtyOnHardware();
+	}
+
+	@Override
 	public void onUpdateVertices(final Sprite pSprite) {
 		final float[] bufferData = this.mBufferData;
 

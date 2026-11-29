@@ -158,13 +158,11 @@ public class TextureRegion extends BaseTextureRegion {
 	}
 
 	@Override
-	public void set(final float pTextureX, final float pTextureY, final float pTextureWidth, final float pTextureHeight) {
-		this.mTextureX = pTextureX;
-		this.mTextureY = pTextureY;
-		this.mTextureWidth = pTextureWidth;
-		this.mTextureHeight = pTextureHeight;
-
-		this.updateUV();
+	public void set(final float pU, final float pV, final float pU2, final float pV2) {
+		this.mU = pU;
+		this.mV = pV;
+		this.mU2 = pU2;
+		this.mV2 = pV2;
 	}
 
 	@Override

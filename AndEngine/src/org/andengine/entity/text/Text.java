@@ -330,7 +330,6 @@ public class Text extends RectangularShape {
 		this.mTextVertexBufferObject.onUpdateColor(this);
 	}
 
-	@Override
 	protected void onUpdateVertices() {
 		this.mTextVertexBufferObject.onUpdateVertices(this);
 	}

@@ -112,7 +112,6 @@ public class Rectangle extends RectangularShape {
 		this.mRectangleVertexBufferObject.onUpdateColor(this);
 	}
 
-	@Override
 	protected void onUpdateVertices() {
 		this.mRectangleVertexBufferObject.onUpdateVertices(this);
 	}

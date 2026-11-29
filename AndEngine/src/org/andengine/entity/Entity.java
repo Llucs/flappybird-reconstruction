@@ -120,6 +120,10 @@ public class Entity implements IEntity {
 	// Methods for/from SuperClass/Interfaces
 	// ===========================================================
 
+	private void allocateChildren() {
+		this.mChildren = new SmartList<IEntity>(Entity.CHILDREN_CAPACITY_DEFAULT);
+	}
+
 	protected void onUpdateColor() {
 
 	}
@@ -1268,10 +1272,6 @@ public class Entity implements IEntity {
 
 	private void allocateEntityModifiers() {
 		this.mEntityModifiers = new EntityModifierList(this, Entity.ENTITYMODIFIERS_CAPACITY_DEFAULT);
-	}
-
-	private void allocateChildren() {
-		this.mChildren = new SmartList<IEntity>(Entity.CHILDREN_CAPACITY_DEFAULT);
 	}
 
 	private void allocateUpdateHandlers() {

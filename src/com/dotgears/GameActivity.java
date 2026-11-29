@@ -9,7 +9,10 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.RelativeLayout;
 
+import com.google.ads.AdRequest;
+import com.google.ads.AdSize;
 import com.google.ads.AdView;
+import com.google.android.gms.games.GamesClient;
 import com.google.example.games.basegameutils.GameHelper;
 import com.google.example.games.basegameutils.GameHelperListener;
 
@@ -44,7 +47,7 @@ public class GameActivity extends SimpleBaseGameActivity implements GameHelperLi
     protected int requestedClients = 1;
     protected String gameHelperTag = "BaseGameActivity";
     protected boolean enableGameHelper = false;
-    private BitmapTextureAtlas gameAtlas;
+    private Camera camera;
     private TextureRegion gameRegion;
     private String[] gameHelperScopes;
 
@@ -55,8 +58,8 @@ public class GameActivity extends SimpleBaseGameActivity implements GameHelperLi
 
     @Override
     public EngineOptions onCreateEngineOptions() {
-        final Camera camera = new Camera(0.0f, 0.0f, 288.0f, 512.0f);
-        final EngineOptions engineOptions = new EngineOptions(true, ScreenOrientation.PORTRAIT_FIXED, new FixedResolutionPolicy(288, 512), camera);
+        this.camera = new Camera(0.0f, 0.0f, 288.0f, 512.0f);
+        final EngineOptions engineOptions = new EngineOptions(true, ScreenOrientation.PORTRAIT_FIXED, new FixedResolutionPolicy(288.0f, 512.0f), this.camera);
         engineOptions.getAudioOptions().setNeedsMusic(true).setNeedsSound(true);
         engineOptions.getRenderOptions().setMultiSampling(true);
         engineOptions.getTouchOptions().setNeedsMultiTouch(true);
@@ -67,17 +70,17 @@ public class GameActivity extends SimpleBaseGameActivity implements GameHelperLi
     @Override
     protected void onCreateResources() {
         BitmapTextureAtlasTextureRegionFactory.setAssetBasePath("gfx/");
-        this.gameAtlas = new BitmapTextureAtlas(getTextureManager(), 1024, 1024, TextureOptions.NEAREST_PREMULTIPLYALPHA);
-        this.gameRegion = BitmapTextureAtlasTextureRegionFactory.createFromAsset(this.gameAtlas, getAssets(), "atlas.png", 0, 0);
-        this.gameAtlas.load();
+        final BitmapTextureAtlas gameAtlas = new BitmapTextureAtlas(getTextureManager(), 1024, 1024, TextureOptions.DEFAULT);
+        this.gameRegion = BitmapTextureAtlasTextureRegionFactory.createFromAsset(gameAtlas, this, "atlas.png", 0, 0);
+        gameAtlas.load();
 
         SoundFactory.setAssetBasePath("sounds/");
         try {
-            this.soundPoint = SoundFactory.createSoundFromAsset(getSoundManager(), this, "sfx_point.ogg");
-            this.soundDie = SoundFactory.createSoundFromAsset(getSoundManager(), this, "sfx_die.ogg");
-            this.soundHit = SoundFactory.createSoundFromAsset(getSoundManager(), this, "sfx_hit.ogg");
-            this.soundSwooshing = SoundFactory.createSoundFromAsset(getSoundManager(), this, "sfx_swooshing.ogg");
-            this.soundWing = SoundFactory.createSoundFromAsset(getSoundManager(), this, "sfx_wing.ogg");
+            this.soundPoint = SoundFactory.createSoundFromAsset(this.mEngine.getSoundManager(), this, "sfx_point.ogg");
+            this.soundDie = SoundFactory.createSoundFromAsset(this.mEngine.getSoundManager(), this, "sfx_die.ogg");
+            this.soundHit = SoundFactory.createSoundFromAsset(this.mEngine.getSoundManager(), this, "sfx_hit.ogg");
+            this.soundSwooshing = SoundFactory.createSoundFromAsset(this.mEngine.getSoundManager(), this, "sfx_swooshing.ogg");
+            this.soundWing = SoundFactory.createSoundFromAsset(this.mEngine.getSoundManager(), this, "sfx_wing.ogg");
         } catch (final IOException ignored) {
         }
     }
@@ -91,27 +94,29 @@ public class GameActivity extends SimpleBaseGameActivity implements GameHelperLi
     protected void onSetContentView() {
         final RelativeLayout root = new RelativeLayout(this);
         final FrameLayout.LayoutParams contentParams = new FrameLayout.LayoutParams(-1, -1);
-        final RelativeLayout.LayoutParams surfaceParams = new RelativeLayout.LayoutParams((ViewGroup.MarginLayoutParams) BaseGameActivity.createSurfaceViewLayoutParams());
-        surfaceParams.addRule(RelativeLayout.CENTER_IN_PARENT);
         this.mRenderSurfaceView = new RenderSurfaceView(this);
         this.mRenderSurfaceView.setRenderer(this.mEngine, this);
+        final RelativeLayout.LayoutParams surfaceParams = new RelativeLayout.LayoutParams((ViewGroup.MarginLayoutParams) BaseGameActivity.createSurfaceViewLayoutParams());
+        surfaceParams.addRule(RelativeLayout.CENTER_IN_PARENT);
         root.addView(this.mRenderSurfaceView, surfaceParams);
 
         final FrameLayout adLayer = new FrameLayout(this);
-        this.adView = new AdView(this, com.google.ads.g.a, "a152df006159b75");
+        this.adView = new AdView(this, AdSize.SMART_BANNER, "a152df006159b75");
         this.adView.refreshDrawableState();
-        adLayer.addView(this.adView, new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL));
-        root.addView(adLayer, new RelativeLayout.LayoutParams(-1, -1));
-        this.adView.a(new com.google.ads.d());
+        final FrameLayout.LayoutParams adParams = new FrameLayout.LayoutParams(-2, -2, Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+        adLayer.addView(this.adView, adParams);
+        root.addView(adLayer);
+        final AdRequest adRequest = new AdRequest();
+        this.adView.loadAd(adRequest);
         this.setContentView(root, contentParams);
     }
 
     public void c() {
-        runOnUiThread(new AdHideRunnable(this));
+        runOnUiThread(new AdHideRunnable());
     }
 
     public void d() {
-        runOnUiThread(new AdShowRunnable(this));
+        runOnUiThread(new AdShowRunnable());
     }
 
     public void e() {
@@ -142,7 +147,7 @@ public class GameActivity extends SimpleBaseGameActivity implements GameHelperLi
     public void onSignInSucceeded() {
     }
 
-    public com.google.android.gms.games.c n() {
+    protected GamesClient n() {
         return this.gameHelper.getGamesClient();
     }
 
@@ -159,7 +164,7 @@ public class GameActivity extends SimpleBaseGameActivity implements GameHelperLi
         super.onCreate(savedInstanceState);
         this.gameHelper = new GameHelper(this);
         if (this.enableGameHelper) {
-            this.gameHelper.setDebugLog(this.enableGameHelper, this.gameHelperTag);
+            this.gameHelper.enableDebugLog(this.enableGameHelper, this.gameHelperTag);
         }
         this.gameHelper.setup(this, this.requestedClients, this.gameHelperScopes);
     }
@@ -194,5 +199,19 @@ public class GameActivity extends SimpleBaseGameActivity implements GameHelperLi
             Log.i("FlappyBird", "Back key pressed.");
         }
         return false;
+    }
+
+    class AdHideRunnable implements Runnable {
+        @Override
+        public void run() {
+            adView.setVisibility(4);
+        }
+    }
+
+    class AdShowRunnable implements Runnable {
+        @Override
+        public void run() {
+            adView.setVisibility(0);
+        }
     }
 }

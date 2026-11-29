@@ -18,7 +18,7 @@ public abstract class BaseTextureRegion implements ITextureRegion {
 	// Fields
 	// ===========================================================
 
-	protected final ITexture mTexture;
+	protected ITexture mTexture;
 
 	// ===========================================================
 	// Constructors

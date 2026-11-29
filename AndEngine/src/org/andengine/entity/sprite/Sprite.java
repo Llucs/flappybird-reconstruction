@@ -48,9 +48,8 @@ public class Sprite extends RectangularShape {
 	// Fields
 	// ===========================================================
 
-	protected final ITextureRegion mTextureRegion;
+	public ITextureRegion mTextureRegion;
 	protected final ISpriteVertexBufferObject mSpriteVertexBufferObject;
-
 	protected boolean mFlippedVertical;
 	protected boolean mFlippedHorizontal;
 
@@ -128,33 +127,8 @@ public class Sprite extends RectangularShape {
 		return this.mFlippedHorizontal;
 	}
 
-	public void setFlippedHorizontal(final boolean pFlippedHorizontal) {
-		if(this.mFlippedHorizontal != pFlippedHorizontal) {
-			this.mFlippedHorizontal = pFlippedHorizontal;
-
-			this.onUpdateTextureCoordinates();
-		}
-	}
-
 	public boolean isFlippedVertical() {
 		return this.mFlippedVertical;
-	}
-
-	public void setFlippedVertical(final boolean pFlippedVertical) {
-		if(this.mFlippedVertical != pFlippedVertical) {
-			this.mFlippedVertical = pFlippedVertical;
-
-			this.onUpdateTextureCoordinates();
-		}
-	}
-
-	public void setFlipped(final boolean pFlippedHorizontal, final boolean pFlippedVertical) {
-		if((this.mFlippedHorizontal != pFlippedHorizontal) || (this.mFlippedVertical != pFlippedVertical)) {
-			this.mFlippedHorizontal = pFlippedHorizontal;
-			this.mFlippedVertical = pFlippedVertical;
-
-			this.onUpdateTextureCoordinates();
-		}
 	}
 
 	// ===========================================================
@@ -164,13 +138,6 @@ public class Sprite extends RectangularShape {
 	@Override
 	public ISpriteVertexBufferObject getVertexBufferObject() {
 		return this.mSpriteVertexBufferObject;
-	}
-
-	@Override
-	public void reset() {
-		super.reset();
-
-		this.initBlendFunction(this.getTextureRegion().getTexture());
 	}
 
 	@Override
@@ -194,7 +161,6 @@ public class Sprite extends RectangularShape {
 		super.postDraw(pGLState, pCamera);
 	}
 
-	@Override
 	protected void onUpdateVertices() {
 		this.mSpriteVertexBufferObject.onUpdateVertices(this);
 	}
@@ -211,6 +177,36 @@ public class Sprite extends RectangularShape {
 	// ===========================================================
 	// Methods
 	// ===========================================================
+
+	protected void onUpdateVertices(final float pX0, final float pY0, final float pX1, final float pY1, final float pX2, final float pY2, final float pX3, final float pY3) {
+		this.mSpriteVertexBufferObject.onUpdateVertices(this, pX0, pY0, pX1, pY1, pX2, pY2, pX3, pY3);
+	}
+
+	public void set(final float pX1, final float pY1, final float pX2, final float pY2, final float pU, final float pV, final float pU2, final float pV2) {
+		this.mX = pX1;
+		this.mY = pY1;
+		this.mWidth = pX2 - pX1;
+		this.mHeight = pY2 - pY1;
+
+		this.onUpdateVertices();
+
+		this.mTextureRegion.set(pU, pV, pU2, pV2);
+
+		this.onUpdateTextureCoordinates();
+	}
+
+	public void set(final float pX1, final float pY1, final float pX2, final float pY2, final float pU, final float pV, final float pU2, final float pV2, final float pX0, final float pY0, final float pX1b, final float pY1b, final float pX2b, final float pY2b, final float pX3b, final float pY3b) {
+		this.mX = pX1;
+		this.mY = pY1;
+		this.mWidth = pX2 - pX1;
+		this.mHeight = pY2 - pY1;
+
+		this.onUpdateVertices(pX0, pY0, pX1b, pY1b, pX2b, pY2b, pX3b, pY3b);
+
+		this.mTextureRegion.set(pU, pV, pU2, pV2);
+
+		this.onUpdateTextureCoordinates();
+	}
 
 	// ===========================================================
 	// Inner and Anonymous Classes

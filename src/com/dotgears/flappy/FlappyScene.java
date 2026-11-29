@@ -53,23 +53,26 @@ public class FlappyScene extends GameController {
 
     public static boolean intersects(final int x, final int y, final int width, final int height,
                                      final int otherX, final int otherY, final int otherWidth, final int otherHeight) {
-        return x + width >= otherX && x <= otherX + otherWidth && y + height >= otherY && y <= otherY + otherHeight;
+        return !(x + width < otherX || x > otherX + otherWidth || y + height < otherY || y > otherY + otherHeight);
     }
 
     @Override
     public void handleInput(final int x, final int y) {
-        if (this.gameOverScreen) {
-            return;
-        }
-        if (x < this.pauseButton.x - 20 || x > this.pauseButton.x + this.pauseButton.width + 20
-                || y < this.pauseButton.y - 20 || y > this.pauseButton.y + this.pauseButton.height + 20) {
+        if (!this.gameOverScreen) {
+            if (x >= this.pauseButton.x - 20 && x <= this.pauseButton.x + this.pauseButton.width + 20
+                    && y >= this.pauseButton.y - 20 && y <= this.pauseButton.y + this.pauseButton.height + 20) {
+                return;
+            }
             if (!this.bird.ready) {
                 if (this.pipeSpeed > 0) {
                     this.bird.flap();
                 }
-            } else if (this.gameOverBanner.active && this.gameOverBanner.state == 1) {
-                this.gameOverBanner.state = 2;
-                this.gameOverBanner.alphaTween.start(1.0f, 0.0f, 0, 0.5f);
+                return;
+            }
+            if (this.readyBanner.active && this.readyBanner.state == 1) {
+                this.readyBanner.state = 2;
+                this.readyBanner.alphaTween.start(1.0f, 0.0f, 0, 0.5f);
+                this.bird.ready = false;
                 this.bird.flap();
             }
         }
@@ -85,17 +88,10 @@ public class FlappyScene extends GameController {
     @Override
     public void handleEvent(final int code, final GameEntity entity) {
         switch (code) {
-            case 2:
-                this.scoreCommitted = true;
-                queueAction(0, this.score);
-                this.gameOverBanner.start();
-                queueAction(8, 0);
-                break;
-            case 3:
-                queueAction(11, 0);
-                break;
-            case 4:
-                queueAction(13, 0);
+            case 6:
+                resetRound();
+                startFade(false, 0, 0.5f);
+                queueAction(6, 0);
                 break;
             case 5:
                 resetRound();
@@ -110,12 +106,20 @@ public class FlappyScene extends GameController {
                 this.remainingInitialPipes = 1;
                 this.score = 0;
                 this.readyBanner.start();
+                this.mode++;
                 queueAction(7, 0);
                 break;
-            case 6:
-                resetRound();
-                startFade(false, 0, 0.5f);
-                queueAction(6, 0);
+            case 2:
+                this.scoreCommitted = true;
+                queueAction(0, this.score);
+                this.gameOverBanner.start();
+                queueAction(8, 0);
+                break;
+            case 3:
+                queueAction(11, 0);
+                break;
+            case 4:
+                queueAction(13, 0);
                 break;
             case 7:
                 queueAction(3, 0);
@@ -141,68 +145,67 @@ public class FlappyScene extends GameController {
                 this.score++;
                 queueAction(9, 0);
             }
-            if (this.firstPipeX < -this.pipeDown.width) {
+            if (this.firstPipeX < -this.pipeUp.width) {
                 this.firstPipeX = this.secondPipeX;
                 this.firstPipeY = this.secondPipeY;
                 this.secondPipeX = this.thirdPipeX;
                 this.secondPipeY = this.thirdPipeY;
-                this.thirdPipeX = this.secondPipeX + this.pipeSpacing + this.pipeDown.width;
+                this.thirdPipeX = this.secondPipeX + this.pipeSpacing + this.pipeUp.width;
                 this.thirdPipeY = MathUtils.randomInt(180, 360);
                 if (this.remainingInitialPipes > 0) {
                     this.remainingInitialPipes--;
                     if (this.remainingInitialPipes == 0) {
-                        this.secondPipeY = -this.pipeDown.width;
-                        this.firstPipeY = -this.pipeDown.width;
+                        this.secondPipeX = -this.pipeUp.width;
+                        this.firstPipeX = -this.pipeUp.width;
                     }
                 }
             }
         }
         this.bird.update(secondsElapsed);
-        if (this.gameOverScreen) {
-            drawRegion(this.title, (288 - this.title.width) >> 1, 150, 1.0f);
-            this.scorePanel.x = (288 - this.scorePanel.width) >> 1;
-            this.scorePanel.y = this.title.height + 170;
-            this.scorePanel.draw(this);
-            drawRegion(this.land, this.groundOffset, 512 - this.land.height, 1.0f);
-        } else {
+        if (!this.gameOverScreen) {
             if (this.bird.y >= 400 - this.bird.height && this.pipeSpeed > 0) {
                 fadeToWhite(1.0f);
-                startFade(false, 4, 0.5f);
+                setEventTiming(4, 0.5f);
                 this.pipeSpeed = 0;
                 queueAction(12, 0);
                 queueEvent(2, this.scorePanel, 1000);
             }
             if (!this.bird.crashed && this.remainingInitialPipes <= 0 && this.pipeSpeed > 0) {
+                int pipeTop = (this.firstPipeY - this.pipeDown.height) - 96;
                 if (intersects(this.bird.x, this.bird.y, this.bird.width, this.bird.height,
-                        this.firstPipeX, (this.firstPipeY - this.pipeDown.height) - 96, this.pipeDown.width, this.pipeDown.height)) {
+                        this.firstPipeX, pipeTop, this.pipeDown.width, this.pipeDown.height)) {
                     fadeToWhite(1.0f);
-                    startFade(false, 4, 0.5f);
+                    setEventTiming(4, 0.5f);
                     this.pipeSpeed = 0;
                     queueAction(12, 0);
                     queueEvent(3, null, 500);
                     queueEvent(2, this.scorePanel, 1000);
                 } else if (intersects(this.bird.x, this.bird.y, this.bird.width, this.bird.height,
-                        this.firstPipeX, this.firstPipeY, this.pipeDown.width, this.pipeDown.height)) {
-                    this.bird.crashed = true;
+                        this.firstPipeX, this.firstPipeY, this.pipeUp.width, this.pipeUp.height)) {
                     fadeToWhite(1.0f);
-                    startFade(false, 4, 0.5f);
+                    setEventTiming(4, 0.5f);
+                    this.bird.crashed = true;
+                    this.pipeSpeed = 0;
                     queueAction(12, 0);
                     queueEvent(3, null, 500);
                     queueEvent(2, this.scorePanel, 1000);
                 }
+                pipeTop = (this.secondPipeY - this.pipeDown.height) - 96;
                 if (intersects(this.bird.x, this.bird.y, this.bird.width, this.bird.height,
-                        this.secondPipeX, (this.secondPipeY - this.pipeDown.height) - 96, this.pipeDown.width, this.pipeDown.height)) {
-                    this.bird.crashed = true;
+                        this.secondPipeX, pipeTop, this.pipeDown.width, this.pipeDown.height)) {
                     fadeToWhite(1.0f);
-                    startFade(false, 4, 0.5f);
+                    setEventTiming(4, 0.5f);
+                    this.bird.crashed = true;
+                    this.pipeSpeed = 0;
                     queueAction(12, 0);
                     queueEvent(3, null, 500);
                     queueEvent(2, this.scorePanel, 1000);
                 } else if (intersects(this.bird.x, this.bird.y, this.bird.width, this.bird.height,
-                        this.secondPipeX, this.secondPipeY, this.pipeDown.width, this.pipeDown.height)) {
-                    this.bird.crashed = true;
+                        this.secondPipeX, this.secondPipeY, this.pipeUp.width, this.pipeUp.height)) {
                     fadeToWhite(1.0f);
-                    startFade(false, 4, 0.5f);
+                    setEventTiming(4, 0.5f);
+                    this.bird.crashed = true;
+                    this.pipeSpeed = 0;
                     queueAction(12, 0);
                     queueEvent(3, null, 500);
                     queueEvent(2, this.scorePanel, 1000);
@@ -222,9 +225,9 @@ public class FlappyScene extends GameController {
                 this.playButton.setPosition((288 - (this.playButton.width + this.scoreButton.width + 16)) >> 1, 340);
                 this.scoreButton.setPosition(this.playButton.x + this.playButton.width + 16, 340);
             }
-            if (this.readyBanner.active) {
-                this.readyBanner.update(secondsElapsed);
-                this.readyBanner.draw(this);
+            if (this.gameOverBanner.active) {
+                this.gameOverBanner.update(secondsElapsed);
+                this.gameOverBanner.draw(this);
             } else {
                 this.scoreFont.setDrawParameters(144, 100, 6, 1.0f);
                 this.scoreFont.format(this.score, 20);
@@ -232,10 +235,16 @@ public class FlappyScene extends GameController {
             }
             this.bird.draw(this);
             drawRegion(this.land, this.groundOffset, 512 - this.land.height, 1.0f);
+        } else {
+            drawRegion(this.title, (288 - this.title.width) >> 1, 150, 1.0f);
+            this.bird.x = (288 - this.bird.width) >> 1;
+            this.bird.y = this.title.height + 150 + 20;
+            this.bird.draw(this);
+            drawRegion(this.land, this.groundOffset, 512 - this.land.height, 1.0f);
         }
-        if (this.gameOverBanner.active) {
-            this.gameOverBanner.update(secondsElapsed);
-            this.gameOverBanner.draw(this);
+        if (this.readyBanner.active) {
+            this.readyBanner.update(secondsElapsed);
+            this.readyBanner.draw(this);
         }
         if (this.gameOverScreen) {
             drawRegion(this.copyright, (288 - this.copyright.width) >> 1, 432 - this.copyright.height, 1.0f);
@@ -265,9 +274,6 @@ public class FlappyScene extends GameController {
 
     @Override
     public void createScene() {
-        this.bird = new Bird();
-        this.readyBanner = new ReadyBanner();
-        this.gameOverBanner = new GameOverBanner();
         this.scoreFont = new BitmapFont();
         this.playButton = new GameButton();
         this.playButton.load("button_play");
@@ -301,16 +307,20 @@ public class FlappyScene extends GameController {
         this.secondPipeY = 274;
         this.thirdPipeX = this.secondPipeX + this.pipeSpacing + this.pipeUp.width;
         this.thirdPipeY = 274;
+        this.bird = new Bird();
         this.bird.reset();
-        this.readyBanner.start();
-        this.gameOverBanner.active = false;
-        this.scorePanel.active = false;
+        this.readyBanner = new ReadyBanner();
+        this.gameOverBanner = new GameOverBanner();
         this.gameOverScreen = true;
         queueEvent(6, this, 1);
     }
 
     public void resetRound() {
-        this.background = MathUtils.random() % 10 > 3 ? this.dayBackground : this.nightBackground;
+        if (MathUtils.random() % 10 > 3) {
+            this.background = this.dayBackground;
+        } else {
+            this.background = this.nightBackground;
+        }
         this.blinks.clearVisibility();
         this.playButton.setPosition((288 - (this.playButton.width + this.scoreButton.width + 16)) >> 1, 340);
         this.scoreButton.setPosition(this.playButton.x + this.playButton.width + 16, 340);

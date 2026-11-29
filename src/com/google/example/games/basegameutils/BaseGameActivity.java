@@ -5,13 +5,14 @@ import android.os.Bundle;
 import android.support.v4.app.FragmentActivity;
 
 public abstract class BaseGameActivity extends FragmentActivity implements GameHelperListener {
-    private String[] requestedScopes;
+    protected GameHelper gameHelper;
     protected int requestedClients = 1;
     protected String gameHelperTag = "BaseGameActivity";
     protected boolean enableGameHelper = false;
-    protected GameHelper gameHelper = new GameHelper(this);
+    private String[] requestedScopes;
 
     protected BaseGameActivity() {
+        this.gameHelper = new GameHelper(this);
     }
 
     @Override
@@ -25,7 +26,7 @@ public abstract class BaseGameActivity extends FragmentActivity implements GameH
         super.onCreate(savedInstanceState);
         this.gameHelper = new GameHelper(this);
         if (this.enableGameHelper) {
-            this.gameHelper.setDebugLog(this.enableGameHelper, this.gameHelperTag);
+            this.gameHelper.enableDebugLog(this.enableGameHelper, this.gameHelperTag);
         }
         this.gameHelper.setup(this, this.requestedClients, this.requestedScopes);
     }

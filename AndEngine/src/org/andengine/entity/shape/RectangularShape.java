@@ -56,20 +56,17 @@ public abstract class RectangularShape extends Shape implements IAreaShape {
 	@Override
 	public void setWidth(final float pWidth) {
 		this.mWidth = pWidth;
-		this.onUpdateVertices();
 	}
 
 	@Override
 	public void setHeight(final float pHeight) {
 		this.mHeight = pHeight;
-		this.onUpdateVertices();
 	}
 
 	@Override
 	public void setSize(final float pWidth, final float pHeight) {
 		this.mWidth = pWidth;
 		this.mHeight = pHeight;
-		this.onUpdateVertices();
 	}
 
 	@Override

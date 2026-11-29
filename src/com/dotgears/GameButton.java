@@ -51,9 +51,9 @@ public class GameButton extends GameEntity {
     @Override
     public void draw(final GameController game) {
         if (this.pressed) {
-            game.drawRegion(this.region, this.x, this.y + 2, 1.0f);
+            game.drawRegion(this.region.id, this.x, this.y + 2, 1.0f, 1.0f, 1.0f);
         } else {
-            game.drawRegion(this.region, this.x, this.y, 1.0f);
+            game.drawRegion(this.region.id, this.x, this.y, 1.0f, 1.0f, 1.0f);
         }
     }
 
